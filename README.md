@@ -22,6 +22,12 @@ A API oficial é publicada pela Receita Federal em
 [ReceitaFederal/calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular)
 (licença MIT) e roda localmente (Java 25).
 
+## Rodando de verdade
+
+Saída do `examples/demo.py` contra a API oficial da Receita rodando localmente:
+
+![Saída do demo contra a API oficial](docs/1-proof-mcp.png)
+
 ## Ferramentas
 
 | Ferramenta | O que faz | Endpoint da API |
@@ -37,7 +43,7 @@ A API oficial é publicada pela Receita Federal em
 | `gerar_xml` / `validar_xml` | XML do grupo de tributação e validação contra o XSD | `POST /xml/generate`, `/xml/validate` |
 
 Ainda não cobertos: Simples Nacional ([calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional))
-e gerador de DANFSe ([calculadora-rtc-gerador-danfse](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse)). Estão no roteiro.
+e gerador de DANFSe ([calculadora-rtc-gerador-danfse](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse)). Estão no [roteiro](ROADMAP.md).
 
 ## Instalação
 
@@ -75,6 +81,15 @@ reforma-tributaria-mcp
 }
 ```
 
+### Com Docker
+
+```bash
+docker build -t reforma-tributaria-mcp .
+docker run -i --rm -e RTC_BASE_URL=http://host.docker.internal:8080/api/calculadora reforma-tributaria-mcp
+```
+
+O servidor fala MCP por stdio, por isso o `-i`. Dentro do container `localhost` é o próprio container: aponte `RTC_BASE_URL` para o host ou para outro container com a API oficial.
+
 ## Exemplo
 
 `python examples/demo.py` envia uma operação com 3 itens (arroz da cesta básica, serviço de educação e um item
@@ -92,7 +107,7 @@ explicar_erro REG-011 -> NCM não vinculada
 
 ```bash
 pip install -e ".[dev]"
-pytest                                   # usa uma API falsa (tests/mock_api.py), sem Java
+pytest                                   # 13 testes com API falsa (tests/mock_api.py), sem Java
 RTC_BASE_URL=http://localhost:8080/api/calculadora pytest tests/test_real_api.py   # contra a API real
 ```
 
@@ -103,6 +118,10 @@ O teste contra a API real confere os valores do exemplo da documentação oficia
 - A API oficial devolve HTTP 200 mesmo com itens em erro: o agente deve checar `estadoItem` de cada item.
 - Alíquotas de referência só existem para 2026; de 2027 em diante informe `aliquotasNominais`.
 - Valores de 2027 em diante saem como `CALCULO_SIMULADO`.
+
+## Para agentes
+
+[`llms.txt`](llms.txt) resume o projeto em texto puro para modelos de linguagem.
 
 ## Licença
 
