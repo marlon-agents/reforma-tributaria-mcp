@@ -1,0 +1,29 @@
+# reforma-tributaria-mcp
+
+> Servidor MCP em Python que expõe a API oficial da Receita Federal (calculadora-rtc-regime-regular) para agentes de IA: CBS, IBS e Imposto Seletivo da Reforma Tributária do Consumo (LC 214/2025). Projeto independente, sem vínculo com a Receita. Não é consultoria tributária.
+
+Transporte: stdio. Instalação: pip install -e . ; comando: reforma-tributaria-mcp. Variável: RTC_BASE_URL (padrão http://localhost:8080/api/calculadora).
+
+## Ferramentas
+
+- calcular_tributos: calcula CBS, IBS e IS de uma operação, com erro por item (estadoItem).
+- explicar_erro: descreve um código de erro da calculadora, ex.: REG-011.
+- base_calculo_unificada: base unificada da NF-e (55) e NFC-e (65).
+- consultar_ncm, consultar_nbs: consulta NCM e NBS.
+- consultar_classificacao_tributaria: cClassTrib com CST, reduções e requisitos.
+- listar_situacoes_tributarias: CST de CBS/IBS vigentes na data.
+- fundamentacoes_legais: base legal vigente na data.
+- aliquota_referencia: alíquotas de União, UF e município (só 2026).
+- gerar_xml, validar_xml: XML do grupo de tributação e validação contra o XSD.
+
+## Limites
+
+- A API devolve HTTP 200 mesmo com itens em erro: confira estadoItem de cada item.
+- Alíquotas de referência só existem para 2026; de 2027 em diante informe aliquotasNominais.
+- Só o regime geral. Simples Nacional e DANFSe estão no roteiro (ROADMAP.md).
+
+## Links
+
+- Código: https://github.com/marlonferreira1800-hue/reforma-tributaria-mcp
+- API oficial: https://github.com/ReceitaFederal/calculadora-rtc-regime-regular
+- Roteiro: ROADMAP.md
