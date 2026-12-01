@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reforma-tributaria-mcp: CBS, IBS e IS para agentes de IA</title>
+<meta name="description" content="Servidor MCP em Python que liga agentes de IA à calculadora oficial da Receita Federal para CBS, IBS e Imposto Seletivo (LC 214/2025).">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+<p class="kicker">Código aberto &middot; MIT &middot; Python</p>
+<h1>Seu agente de IA deixa de chutar imposto.</h1>
+<p class="lead">O <strong>reforma-tributaria-mcp</strong> liga Claude, Cursor e outros clientes MCP à calculadora oficial da Receita Federal. CBS, IBS e Imposto Seletivo saem da conta da Receita, não da memória do modelo.</p>
+<p class="links"><a href="https://github.com/marlonferreira1800-hue/reforma-tributaria-mcp">Código no GitHub</a><a href="#instalar">Instalar</a><a href="#ferramentas">Ferramentas</a></p>
+</header>
+
+<h2>O problema</h2>
+<p>Em 2026 a Receita publicou, com licença MIT, a API Java que calcula CBS e IBS. Ela serve a quem programa. Um modelo de linguagem não a chama sozinho, e sem ela inventa alíquota e redução com toda a confiança.</p>
+<p>Este servidor traduz cada rota da API em uma ferramenta MCP com descrição em português. O agente pergunta, a API oficial calcula, o resultado volta com o estado de cada item.</p>
+
+<h2 id="exemplo">Um cálculo de verdade</h2>
+<p>Operação de 3 itens do exemplo da documentação oficial, rodando contra a API da Receita na máquina local. O terceiro item tem NCM inválida de propósito.</p>
+<pre><code>calcular_tributos -&gt; HTTP 200
+  item 1: CALCULO_SIMULADO
+  item 2: CALCULO_SIMULADO
+  item 3: INCONSISTENCIA_ENTRADA REG-011
+  total: CBS 42,24   IBS 0,48
+explicar_erro REG-011 -&gt; NCM não vinculada</code></pre>
+<p class="note">O total bate com o exemplo da documentação da Receita. A API responde 200 mesmo com item em erro; por isso a resposta traz o <code>estadoItem</code> de cada um.</p>
+
+<h2 id="ferramentas">Ferramentas</h2>
+<table>
+<tr><th>Nome</th><th>Faz</th></tr>
+<tr><td>calcular_tributos</td><td>CBS, IBS e IS de uma operação, com erro por item</td></tr>
+<tr><td>explicar_erro</td><td>Descreve um código de erro, como REG-011</td></tr>
+<tr><td>base_calculo_unificada</td><td>Base unificada da NF-e e da NFC-e</td></tr>
+<tr><td>consultar_ncm</td><td>Consulta uma NCM nos dados abertos</td></tr>
+<tr><td>consultar_nbs</td><td>Consulta uma NBS (serviços)</td></tr>
+<tr><td>consultar_classificacao_tributaria</td><td>cClassTrib: CST, reduções e requisitos</td></tr>
+<tr><td>listar_situacoes_tributarias</td><td>CST de CBS/IBS vigentes na data</td></tr>
+<tr><td>fundamentacoes_legais</td><td>Base legal vigente na data</td></tr>
+<tr><td>aliquota_referencia</td><td>Alíquotas de União, UF e município (só 2026)</td></tr>
+<tr><td>gerar_xml</td><td>XML do grupo de tributação</td></tr>
+<tr><td>validar_xml</td><td>Valida o XML contra o XSD oficial</td></tr>
+</table>
+
+<h2 id="instalar">Instalar</h2>
+<p>Primeiro suba a API oficial (Java), seguindo o README de <a href="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular">ReceitaFederal/calculadora-rtc-regime-regular</a>. Depois:</p>
+<pre><code>git clone https://github.com/marlonferreira1800-hue/reforma-tributaria-mcp.git
+cd reforma-tributaria-mcp
+pip install -e .
+export RTC_BASE_URL=http://localhost:8080/api/calculadora
+reforma-tributaria-mcp</code></pre>
+<p>No cliente MCP, aponte o comando <code>reforma-tributaria-mcp</code> com a variável <code>RTC_BASE_URL</code>. Há também um Dockerfile no repositório.</p>
+
+<h2>O que ele não faz</h2>
+<ul>
+<li>Só o regime geral. Simples Nacional e DANFSe estão no <a href="https://github.com/marlonferreira1800-hue/reforma-tributaria-mcp/blob/main/ROADMAP.md">roteiro</a>.</li>
+<li>Alíquotas de referência só existem para 2026. De 2027 em diante, a alíquota nominal vai na entrada.</li>
+<li>Não emite nota fiscal e não guarda dado seu. Só consulta e calcula.</li>
+</ul>
+
+<footer>
+<p>Projeto independente, sem vínculo com a Receita Federal. É apoio ao cálculo, não é consultoria tributária: confira com a legislação e com um contador. Licença MIT.</p>
+<p>Repos oficiais da Receita: <a href="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular">regime regular</a>, <a href="https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional">Simples Nacional</a>, <a href="https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse">gerador de DANFSe</a>.</p>
+</footer>
+</div>
+</body>
+</html>
