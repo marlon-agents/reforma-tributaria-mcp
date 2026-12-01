@@ -11,6 +11,10 @@ deixar o modelo "chutar" imposto.
 Palavras-chave: Receita Federal, reforma tributária, CBS, IBS, Imposto Seletivo, LC 214/2025, NF-e, NFC-e, NFS-e,
 DANFSe, NCM, NBS, cClassTrib, Simples Nacional, MCP, agentes de IA, Python.
 
+## Prévia
+
+[![Prévia da landing page](docs/1-landing.png)](https://marlonferreira1800-hue.github.io/reforma-tributaria-mcp/)
+
 ## Como funciona
 
 ```
