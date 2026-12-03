@@ -39,6 +39,25 @@ def _call(method: str, path: str, **kw) -> dict:
     return res
 
 
+def _bloquear_se_inconsistente(res: dict) -> dict:
+    """A API oficial responde 200 mesmo com itens em erro. Para o modelo não ler uma
+    falha como resultado, qualquer item em INCONSISTENCIA_ENTRADA descarta os totais."""
+    objetos = ((res.get("dados") or {}).get("objetos")) if isinstance(res.get("dados"), dict) else None
+    com_erro = [o for o in (objetos or []) if o.get("estadoItem") == "INCONSISTENCIA_ENTRADA"]
+    if not com_erro:
+        return res
+    itens = [{"item": o.get("nObj"),
+              "codigos": [e.get("code") for e in o.get("erros") or []],
+              "erros": o.get("erros") or []} for o in com_erro]
+    codigos = [c for i in itens for c in i["codigos"] if c]
+    return {"ok": False,
+            "erro_codigo": codigos[0] if codigos else "INCONSISTENCIA_ENTRADA",
+            "erro": "Cálculo recusado: há item(ns) em INCONSISTENCIA_ENTRADA. "
+                    "Nenhum total foi devolvido. Corrija a entrada e calcule de novo.",
+            "itens_com_erro": itens,
+            "nota": res.get("nota", DISCLAIMER)}
+
+
 @mcp.tool()
 def calcular_tributos(operacao: dict[str, Any], com_observabilidade: bool = True) -> dict:
     """Calcula CBS, IBS e Imposto Seletivo de uma operação (regime geral, LC 214/2025).
@@ -48,10 +67,13 @@ def calcular_tributos(operacao: dict[str, Any], com_observabilidade: bool = True
     aliquotasNominais obrigatórias a partir de 2027).
     Com observabilidade (padrão) cada item com erro vem marcado em `estadoItem` e os
     demais são calculados. Sem observabilidade, o primeiro erro rejeita a operação (HTTP 422).
-    Confira sempre `estadoItem` de cada item: a resposta é 200 mesmo com itens em erro.
+    Se algum item vier em INCONSISTENCIA_ENTRADA, a ferramenta NÃO devolve totais nem
+    itens calculados: devolve `ok: false`, `erro_codigo` (código do primeiro erro, ex.:
+    REG-011) e `itens_com_erro`. Corrija a entrada e calcule de novo.
     """
     path = "/observabilidade/regime-geral" if com_observabilidade else "/regime-geral"
-    return _call("POST", path, json=operacao)
+    res = _call("POST", path, json=operacao)
+    return _bloquear_se_inconsistente(res)
 
 
 @mcp.tool()

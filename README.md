@@ -100,10 +100,13 @@ O servidor fala MCP por stdio, por isso o `-i`. Dentro do container `localhost` 
 com NCM inválida de propósito) e imprime:
 
 ```
-calcular_tributos -> HTTP 200
+calcular_tributos (3 itens, o 3º com NCM inválida) -> ok = False
+  erro_codigo: REG-011 | totais devolvidos: False
+
+calcular_tributos (sem o item inválido) -> HTTP 200
   item 1: CALCULO_SIMULADO
   item 2: CALCULO_SIMULADO
-  item 3: INCONSISTENCIA_ENTRADA REG-011
+  total: ...
 explicar_erro REG-011 -> NCM não vinculada
 ```
 
@@ -119,7 +122,7 @@ O teste contra a API real confere os valores do exemplo da documentação oficia
 
 ## Limites
 
-- A API oficial devolve HTTP 200 mesmo com itens em erro: o agente deve checar `estadoItem` de cada item.
+- A API oficial devolve HTTP 200 mesmo com itens em erro. Por isso `calcular_tributos` não devolve totais se algum item estiver em `INCONSISTENCIA_ENTRADA`: responde `ok: false`, `erro_codigo` (ex.: `REG-011`) e `itens_com_erro`.
 - Alíquotas de referência só existem para 2026; de 2027 em diante informe `aliquotasNominais`.
 - Valores de 2027 em diante saem como `CALCULO_SIMULADO`.
 

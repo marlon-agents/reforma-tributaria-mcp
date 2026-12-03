@@ -37,7 +37,9 @@ def test_end_to_end():
     tools, calc, err = run_session(base, fn)
     assert "calcular_tributos" in tools and "validar_xml" in tools and len(tools) == 11
     data = json.loads(calc.content[0].text)
-    assert data["ok"] and [o["estadoItem"] for o in data["dados"]["objetos"]] == ["CALCULO_SIMULADO", "CALCULO_SIMULADO", "INCONSISTENCIA_ENTRADA"]
+    # item 3 está em INCONSISTENCIA_ENTRADA: sem totais, código de erro num único campo
+    assert data["ok"] is False and data["erro_codigo"] == "REG-011"
+    assert "dados" not in data and data["itens_com_erro"][0]["item"] == 3
     assert "REG-011" in err.content[0].text
 
 

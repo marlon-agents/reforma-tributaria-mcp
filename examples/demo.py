@@ -17,10 +17,13 @@ async def main():
             print("Ferramentas MCP:", ", ".join(t.name for t in (await s.list_tools()).tools))
             op = json.loads((ROOT / "examples" / "operacao.json").read_text())
             res = json.loads((await s.call_tool("calcular_tributos", {"operacao": op})).content[0].text)
-            print("\ncalcular_tributos -> HTTP", res["status"])
+            print("\ncalcular_tributos (3 itens, o 3º com NCM inválida) -> ok =", res["ok"])
+            print("  erro_codigo:", res["erro_codigo"], "| totais devolvidos:", "dados" in res)
+            op["itens"] = [i for i in op["itens"] if i.get("ncm") != "02013000"]
+            res = json.loads((await s.call_tool("calcular_tributos", {"operacao": op})).content[0].text)
+            print("\ncalcular_tributos (sem o item inválido) -> HTTP", res["status"])
             for o in res["dados"]["objetos"]:
-                erro = o.get("erros", [{}])[0].get("code", "")
-                print(f"  item {o['nObj']}: {o['estadoItem']} {erro}")
+                print(f"  item {o['nObj']}: {o['estadoItem']}")
             tot = res["dados"]["total"]["tribCalc"]["IBSCBSTot"]
             print(f"  total: base {tot['vBCIBSCBS']}  IBS {tot['gIBS']['vIBS']}  CBS {tot['gCBS']['vCBS']}")
             err = json.loads((await s.call_tool("explicar_erro", {"codigo": "REG-011"})).content[0].text)
