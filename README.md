@@ -13,7 +13,7 @@ DANFSe, NCM, NBS, cClassTrib, Simples Nacional, MCP, agentes de IA, Python.
 
 ## Prévia
 
-[![Prévia da landing page](docs/1-landing.png)](https://marlonferreira1800-hue.github.io/reforma-tributaria-mcp/)
+[![Prévia da landing page](docs/1-landing.png)](https://marlon-agents.github.io/reforma-tributaria-mcp/)
 
 ## Como funciona
 
@@ -65,7 +65,7 @@ java -Dspring.profiles.active=offline -jar target/api-regime-geral.jar
 2. Instale e rode este servidor:
 
 ```bash
-git clone https://github.com/marlonferreira1800-hue/reforma-tributaria-mcp.git
+git clone https://github.com/marlon-agents/reforma-tributaria-mcp.git
 cd reforma-tributaria-mcp
 pip install -e .
 export RTC_BASE_URL=http://localhost:8080/api/calculadora   # padrão
