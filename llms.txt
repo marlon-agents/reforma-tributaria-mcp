@@ -24,6 +24,6 @@ Transporte: stdio. Instalação: pip install -e . ; comando: reforma-tributaria-
 
 ## Links
 
-- Código: https://github.com/marlonferreira1800-hue/reforma-tributaria-mcp
+- Código: https://github.com/marlon-agents/reforma-tributaria-mcp
 - API oficial: https://github.com/ReceitaFederal/calculadora-rtc-regime-regular
 - Roteiro: ROADMAP.md
